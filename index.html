@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery Roma – Calculadora</title>
+<link rel="stylesheet" href="estilos.css">
+</head>
+
+<body>
+
+<header class="barra">
+  <img src="logo.png" class="logo">
+</header>
+
+<main class="layout">
+
+<section class="panel">
+  <h2>Elaboración de:</h2>
+
+  <input id="insumoNombre"
+         placeholder="Ej: Pizza de muzzarella">
+
+  <h3>Insumos utilizados</h3>
+
+  <div class="fila">
+    <input id="itemNombre" placeholder="Insumo">
+    <input id="itemPrecio" type="number" placeholder="Precio">
+    <input id="itemCantidad" type="number" value="1">
+  </div>
+
+  <div class="fila">
+    <label>% extra:</label>
+    <input id="porcentajeExtra" type="number" value="5">
+
+    <label>Ganancia fija:</label>
+    <input id="gananciaObjetivo" type="number" value="0">
+  </div>
+
+  <button id="btnAgregar">Agregar</button>
+  <button id="btnGuardar">Guardar elaboración</button>
+  <button id="btnLimpiar">Limpiar</button>
+
+  <ul id="listaInsumos"></ul>
+
+  <p>Total costo: $<span id="totalCosto">0.00</span></p>
+  <p>Precio venta: $<span id="precioVenta">0.00</span></p>
+</section>
+
+<section class="panelHistorial">
+  <h2>Historial</h2>
+  <div id="historial"></div>
+</section>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
