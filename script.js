@@ -27,7 +27,9 @@ function crearItemInsumo(nombre, precio, cantidad = 1){
 
   li.innerHTML = `
     <span>${nombre}</span>
-    <span>$${precio}</span>
+    <input type="number" value="${precio}"
+           oninput="actualizarPrecio(this)"
+           style="width:80px;">
     <button onclick="eliminarInsumo(this)">X</button>
   `;
 
@@ -80,10 +82,9 @@ function calcularTotales(){
   const valorCosto = total + total * pct / 100;
   let venta = valorCosto + ganancia;
 
-  if(venta > 0){
-    const resto = venta % 100;
-    venta = resto >= 50 ? venta + (100 - resto) : venta - resto;
-  }
+  if (venta > 0) {
+  venta = Math.ceil(venta / 100) * 100;
+}
 
   document.getElementById('totalCosto').innerText = valorCosto.toFixed(2);
   document.getElementById('precioVenta').innerText = venta.toFixed(2);
@@ -183,4 +184,9 @@ function limpiarCampos(){
   document.getElementById('totalCosto').innerText = '0.00';
   document.getElementById('precioVenta').innerText = '0.00';
   editandoID = null;
+}
+function actualizarPrecio(input){
+  const li = input.parentElement;
+  li.dataset.precio = parseFloat(input.value) || 0;
+  calcularTotales();
 }
