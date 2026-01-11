@@ -27,9 +27,8 @@ function crearItemInsumo(nombre, precio, cantidad = 1){
 
   li.innerHTML = `
     <span>${nombre}</span>
-    <input type="number" value="${precio}"
-           oninput="actualizarPrecio(this)"
-           style="width:80px;">
+    <input type="number" value="${precio}" style="width:80px"
+           oninput="actualizarPrecio(this)">
     <button onclick="eliminarInsumo(this)">X</button>
   `;
 
@@ -43,8 +42,8 @@ function agregarInsumo(){
 
   if(!nombre || isNaN(precio)) return;
 
-  const li = crearItemInsumo(nombre, precio, cantidad);
-  document.getElementById('listaInsumos').appendChild(li);
+  document.getElementById('listaInsumos')
+    .appendChild(crearItemInsumo(nombre, precio, cantidad));
 
   limpiarInputs();
   calcularTotales();
@@ -52,6 +51,12 @@ function agregarInsumo(){
 
 function eliminarInsumo(btn){
   btn.parentElement.remove();
+  calcularTotales();
+}
+
+function actualizarPrecio(input){
+  const li = input.parentElement;
+  li.dataset.precio = parseFloat(input.value) || 0;
   calcularTotales();
 }
 
@@ -70,24 +75,26 @@ function obtenerInsumosDOM(){
 /* ===================== CALCULOS ===================== */
 
 function calcularTotales(){
-  let total = 0;
+  let totalBase = 0;
 
   obtenerInsumosDOM().forEach(i => {
-    total += i.precio * i.cantidad;
+    totalBase += i.precio * i.cantidad;
   });
 
   const pct = parseFloat(document.getElementById('porcentajeExtra').value) || 0;
-  const ganancia = parseFloat(document.getElementById('gananciaObjetivo').value) || 0;
+  const gananciaDeseada = parseFloat(document.getElementById('gananciaObjetivo').value) || 0;
 
-  const valorCosto = total + total * pct / 100;
-  let venta = valorCosto + ganancia;
+  const costoConPorcentaje = totalBase + (totalBase * pct / 100);
+  const costoFinal = Math.round(costoConPorcentaje);
 
-  if (venta > 0) {
-  venta = Math.ceil(venta / 100) * 100;
-}
+  const precioSinRedondeo = costoFinal + gananciaDeseada;
+  const precioVenta = Math.ceil(precioSinRedondeo / 100) * 100;
 
-  document.getElementById('totalCosto').innerText = valorCosto.toFixed(2);
-  document.getElementById('precioVenta').innerText = venta.toFixed(2);
+  const gananciaReal = precioVenta - costoFinal;
+
+  document.getElementById('totalCosto').innerText = costoFinal.toFixed(2);
+  document.getElementById('precioVenta').innerText = precioVenta.toFixed(2);
+  document.getElementById('gananciaReal').innerText = gananciaReal.toFixed(2);
 }
 
 /* ===================== GUARDAR / EDITAR ===================== */
@@ -103,7 +110,8 @@ function guardarElaboracion(){
     nombre,
     insumos: obtenerInsumosDOM(),
     pct: parseFloat(document.getElementById('porcentajeExtra').value) || 0,
-    ganancia: parseFloat(document.getElementById('gananciaObjetivo').value) || 0,
+    gananciaDeseada: parseFloat(document.getElementById('gananciaObjetivo').value) || 0,
+    gananciaReal: parseFloat(document.getElementById('gananciaReal').innerText),
     total: parseFloat(document.getElementById('totalCosto').innerText),
     venta: parseFloat(document.getElementById('precioVenta').innerText)
   };
@@ -129,7 +137,7 @@ function editarReceta(id){
 
   document.getElementById('insumoNombre').value = receta.nombre;
   document.getElementById('porcentajeExtra').value = receta.pct;
-  document.getElementById('gananciaObjetivo').value = receta.ganancia;
+  document.getElementById('gananciaObjetivo').value = receta.gananciaDeseada;
 
   const ul = document.getElementById('listaInsumos');
   ul.innerHTML = '';
@@ -144,16 +152,23 @@ function editarReceta(id){
 /* ===================== HISTORIAL ===================== */
 
 function cargarHistorial(){
-  const div = document.getElementById('historial');
+ const div = document.getElementById('historial');
   let html = '';
 
-  JSON.parse(localStorage.getItem('recetas') || '[]').forEach(r => {
+  const lista = JSON.parse(localStorage.getItem('recetas') || '[]');
+
+  lista.forEach(r => {
+
+    const total = Number(r.total || 0);
+    const venta = Number(r.venta || 0);
+    const gananciaReal = Number(r.gananciaReal || 0);
+
     html += `
       <div class="tarjeta">
         <h3>${r.nombre}</h3>
-        <p>Costo total: $${r.total.toFixed(2)}</p>
-        <p>Precio venta: $${r.venta.toFixed(2)}</p>
-        <p>Ganancia: $${r.ganancia.toFixed(2)}</p>
+        <p>Costo total: $${total.toFixed(2)}</p>
+        <p>Precio venta: $${venta.toFixed(2)}</p>
+        <p>Ganancia real: $${gananciaReal.toFixed(2)}</p>
         <button onclick="editarReceta(${r.id})">Editar</button>
         <button onclick="eliminarReceta(${r.id})">Eliminar</button>
       </div>
@@ -183,10 +198,6 @@ function limpiarCampos(){
   document.getElementById('listaInsumos').innerHTML = '';
   document.getElementById('totalCosto').innerText = '0.00';
   document.getElementById('precioVenta').innerText = '0.00';
+  document.getElementById('gananciaReal').innerText = '0.00';
   editandoID = null;
-}
-function actualizarPrecio(input){
-  const li = input.parentElement;
-  li.dataset.precio = parseFloat(input.value) || 0;
-  calcularTotales();
 }
